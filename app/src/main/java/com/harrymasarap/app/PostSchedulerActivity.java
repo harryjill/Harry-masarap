@@ -1,29 +1,28 @@
 package com.harrymasarap.app;
 
 import android.app.Activity;
-import android.os.Bundle;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
 import android.view.Gravity;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.widget.*;
+
+import org.json.JSONArray;
 
 import java.util.ArrayList;
 
 public class PostSchedulerActivity extends Activity {
 
+    private EditText postInput;
     private LinearLayout draftList;
-    private EditText postTitle;
-    private EditText postContent;
-
-    private final ArrayList<String> drafts = new ArrayList<>();
+    private ArrayList<String> drafts = new ArrayList<>();
+    private SharedPreferences preferences;
 
     private final int BG = Color.rgb(13, 12, 22);
+    private final int CARD = Color.rgb(35, 28, 55);
     private final int PURPLE = Color.rgb(145, 75, 255);
     private final int CYAN = Color.rgb(0, 220, 255);
 
@@ -31,40 +30,37 @@ public class PostSchedulerActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        preferences = getSharedPreferences("HarryMasarapDrafts", MODE_PRIVATE);
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(22, 28, 22, 20);
+        root.setPadding(22, 25, 22, 20);
         root.setBackgroundColor(BG);
 
         TextView title = new TextView(this);
         title.setText("POST SCHEDULER");
         title.setTextColor(CYAN);
-        title.setTextSize(24);
+        title.setTextSize(23);
         title.setTypeface(null, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
         root.addView(title);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("CREATE AND REVIEW POST DRAFTS");
+        subtitle.setText("CREATE AND SAVE POST DRAFTS");
         subtitle.setTextColor(Color.LTGRAY);
         subtitle.setTextSize(11);
         subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(0, 8, 0, 25);
+        subtitle.setPadding(0, 8, 0, 20);
         root.addView(subtitle);
 
-        postTitle = new EditText(this);
-        postTitle.setHint("Post title");
-        postTitle.setHintTextColor(Color.GRAY);
-        postTitle.setTextColor(Color.WHITE);
-        root.addView(postTitle);
-
-        postContent = new EditText(this);
-        postContent.setHint("Write your post here...");
-        postContent.setHintTextColor(Color.GRAY);
-        postContent.setTextColor(Color.WHITE);
-        postContent.setGravity(Gravity.TOP);
-        postContent.setMinLines(4);
-        root.addView(postContent);
+        postInput = new EditText(this);
+        postInput.setHint("Write your post here...");
+        postInput.setHintTextColor(Color.GRAY);
+        postInput.setTextColor(Color.WHITE);
+        postInput.setGravity(Gravity.TOP);
+        postInput.setMinLines(5);
+        postInput.setPadding(15, 15, 15, 15);
+        root.addView(postInput);
 
         Button saveButton = new Button(this);
         saveButton.setText("+ SAVE DRAFT");
@@ -75,12 +71,13 @@ public class PostSchedulerActivity extends Activity {
         );
         root.addView(saveButton);
 
-        TextView listTitle = new TextView(this);
-        listTitle.setText("SAVED DRAFTS");
-        listTitle.setTextColor(CYAN);
-        listTitle.setTextSize(16);
-        listTitle.setPadding(0, 25, 0, 12);
-        root.addView(listTitle);
+        TextView draftsTitle = new TextView(this);
+        draftsTitle.setText("SAVED DRAFTS");
+        draftsTitle.setTextColor(CYAN);
+        draftsTitle.setTextSize(16);
+        draftsTitle.setTypeface(null, Typeface.BOLD);
+        draftsTitle.setPadding(0, 20, 0, 12);
+        root.addView(draftsTitle);
 
         ScrollView scroll = new ScrollView(this);
 
@@ -90,54 +87,95 @@ public class PostSchedulerActivity extends Activity {
         scroll.addView(draftList);
 
         root.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                0,
-                1
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1
         ));
 
-        saveButton.setOnClickListener(v -> {
-            String heading = postTitle.getText().toString().trim();
-            String content = postContent.getText().toString().trim();
+        loadDrafts();
 
-            if (content.isEmpty()) {
-                Toast.makeText(this,
-                        "Write your post first",
-                        Toast.LENGTH_SHORT).show();
+        saveButton.setOnClickListener(v -> {
+            String post = postInput.getText().toString().trim();
+
+            if (post.isEmpty()) {
+                Toast.makeText(this, "Write a post first", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            if (heading.isEmpty()) {
-                heading = "Untitled Draft";
-            }
+            drafts.add(post);
+            saveDrafts();
+            addDraftCard(post);
 
-            String draft = heading + "\n" + content;
+            postInput.setText("");
 
-            drafts.add(draft);
-            addDraftCard(draft);
-
-            postTitle.setText("");
-            postContent.setText("");
-
-            Toast.makeText(this,
-                    "Draft saved",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Draft saved", Toast.LENGTH_SHORT).show();
         });
 
         setContentView(root);
     }
 
-    private void addDraftCard(String draft) {
+    private void loadDrafts() {
+        String saved = preferences.getString("drafts", "[]");
+
+        try {
+            JSONArray array = new JSONArray(saved);
+
+            for (int i = 0; i < array.length(); i++) {
+                String post = array.getString(i);
+                drafts.add(post);
+                addDraftCard(post);
+            }
+
+        } catch (Exception e) {
+            Toast.makeText(this, "Unable to load drafts", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void saveDrafts() {
+        JSONArray array = new JSONArray();
+
+        for (String draft : drafts) {
+            array.put(draft);
+        }
+
+        preferences.edit()
+                .putString("drafts", array.toString())
+                .apply();
+    }
+
+    private void addDraftCard(String post) {
+
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(18, 16, 18, 16);
-        card.setBackgroundColor(Color.rgb(35, 28, 55));
+        card.setPadding(16, 15, 16, 15);
 
-        TextView details = new TextView(this);
-        details.setText(draft);
-        details.setTextColor(Color.WHITE);
-        details.setTextSize(14);
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(CARD);
+        background.setCornerRadius(18);
+        background.setStroke(2, PURPLE);
+        card.setBackground(background);
 
-        card.addView(details);
+        TextView content = new TextView(this);
+        content.setText(post);
+        content.setTextColor(Color.WHITE);
+        content.setTextSize(14);
+
+        TextView status = new TextView(this);
+        status.setText("SAVED DRAFT • MANUAL APPROVAL");
+        status.setTextColor(CYAN);
+        status.setTextSize(10);
+        status.setPadding(0, 10, 0, 5);
+
+        Button editButton = new Button(this);
+        editButton.setText("EDIT DRAFT");
+        editButton.setAllCaps(false);
+
+        Button removeButton = new Button(this);
+        removeButton.setText("REMOVE DRAFT");
+        removeButton.setAllCaps(false);
+
+        card.addView(content);
+        card.addView(status);
+        card.addView(editButton);
+        card.addView(removeButton);
 
         LinearLayout.LayoutParams params =
                 new LinearLayout.LayoutParams(
@@ -147,5 +185,22 @@ public class PostSchedulerActivity extends Activity {
 
         params.setMargins(0, 0, 0, 12);
         draftList.addView(card, params);
+
+        editButton.setOnClickListener(v -> {
+            postInput.setText(post);
+            postInput.setSelection(postInput.length());
+
+            drafts.remove(post);
+            saveDrafts();
+            draftList.removeView(card);
+        });
+
+        removeButton.setOnClickListener(v -> {
+            drafts.remove(post);
+            saveDrafts();
+            draftList.removeView(card);
+
+            Toast.makeText(this, "Draft removed", Toast.LENGTH_SHORT).show();
+        });
     }
 }
