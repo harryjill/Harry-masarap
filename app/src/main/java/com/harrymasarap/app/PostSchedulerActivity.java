@@ -104,6 +104,8 @@ public class PostSchedulerActivity extends Activity {
             saveDrafts();
             addDraftCard(post);
 
+            AppLogger.add(this, "Saved a post draft");
+
             postInput.setText("");
 
             Toast.makeText(this, "Draft saved", Toast.LENGTH_SHORT).show();
@@ -193,12 +195,16 @@ public class PostSchedulerActivity extends Activity {
             drafts.remove(post);
             saveDrafts();
             draftList.removeView(card);
+
+            AppLogger.add(this, "Edited a post draft");
         });
 
         removeButton.setOnClickListener(v -> {
             drafts.remove(post);
             saveDrafts();
             draftList.removeView(card);
+
+            AppLogger.add(this, "Removed a post draft");
 
             Toast.makeText(this, "Draft removed", Toast.LENGTH_SHORT).show();
         });
