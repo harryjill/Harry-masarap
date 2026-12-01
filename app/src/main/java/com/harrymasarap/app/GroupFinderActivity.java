@@ -91,6 +91,7 @@ public class GroupFinderActivity extends Activity {
         groupList.setOrientation(LinearLayout.VERTICAL);
 
         scroll.addView(groupList);
+
         root.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1
         ));
@@ -125,6 +126,8 @@ public class GroupFinderActivity extends Activity {
             groups.add(group);
             saveGroups();
             addGroupCard(group);
+
+            AppLogger.add(this, "Saved group: " + name);
 
             groupName.setText("");
             groupUrl.setText("");
@@ -212,6 +215,8 @@ public class GroupFinderActivity extends Activity {
             groups.remove(group);
             saveGroups();
             groupList.removeView(card);
+
+            AppLogger.add(this, "Removed group: " + name);
 
             Toast.makeText(this, "Group removed", Toast.LENGTH_SHORT).show();
         });
