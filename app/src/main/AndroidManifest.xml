@@ -1,43 +1,41 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="http://schemas.android.com/apk/res/android"><application
+    android:allowBackup="false"
+    android:icon="@drawable/harrymasarap_logo"
+    android:label="HarryMasarap"
+    android:theme="@style/AppTheme"
+    android:usesCleartextTraffic="false">
 
-    <application
-        android:allowBackup="false"
-        android:label="HarryMasarap"
-        android:theme="@style/AppTheme"
-        android:usesCleartextTraffic="false">
+    <activity
+        android:name=".SettingsActivity"
+        android:exported="false" />
 
-        <activity
-            android:name=".SettingsActivity"
-            android:exported="false" />
+    <activity
+        android:name=".ActivityLogsActivity"
+        android:exported="false" />
 
-        <activity
-            android:name=".ActivityLogsActivity"
-            android:exported="false" />
+    <activity
+        android:name=".PostSchedulerActivity"
+        android:exported="false" />
 
-        <activity
-            android:name=".PostSchedulerActivity"
-            android:exported="false" />
+    <activity
+        android:name=".GroupFinderActivity"
+        android:exported="false" />
 
-        <activity
-            android:name=".GroupFinderActivity"
-            android:exported="false" />
+    <activity
+        android:name=".AccountManagerActivity"
+        android:exported="false" />
 
-        <activity
-            android:name=".AccountManagerActivity"
-            android:exported="false" />
+    <activity
+        android:name=".MainActivity"
+        android:exported="true">
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
 
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+    </activity>
 
-        </activity>
-
-    </application>
+</application>
 
 </manifest>
