@@ -1,15 +1,16 @@
 package com.harrymasarap.app;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.View;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
+import android.view.ViewGroup;
+import android.widget.*;
+
+import org.json.JSONArray;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -29,6 +30,12 @@ public class MainActivity extends AppCompatActivity {
         showDashboard();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        showDashboard();
+    }
+
     private void showDashboard() {
 
         ScrollView scroll = new ScrollView(this);
@@ -40,125 +47,249 @@ public class MainActivity extends AppCompatActivity {
 
         scroll.addView(container);
 
-        TextView title = new TextView(this);
-        title.setText("HarryMasarap");
-        title.setTextSize(30);
-        title.setTextColor(CYAN);
-        title.setTypeface(null, Typeface.BOLD);
-        title.setGravity(Gravity.CENTER);
-        container.addView(title);
-
-        TextView subtitle = new TextView(this);
-        subtitle.setText("CYBER TOOLS DASHBOARD");
-        subtitle.setTextSize(12);
-        subtitle.setTextColor(Color.LTGRAY);
-        subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(0, 8, 0, 30);
-        container.addView(subtitle);
-
+        addHeader();
+        addSystemStatus();
+        addStatistics();
         addSection("MAIN MODULES");
 
-        addCard(
+        addModule(
                 "ACCOUNT MANAGER",
-                "Manage your saved account profiles",
+                "Manage saved account profiles",
+                "01",
                 AccountManagerActivity.class
         );
 
-        addCard(
+        addModule(
                 "GROUP FINDER",
                 "Organize your group directory",
+                "02",
                 GroupFinderActivity.class
         );
 
-        addCard(
+        addModule(
                 "POST SCHEDULER",
                 "Create and manage post drafts",
+                "03",
                 PostSchedulerActivity.class
         );
 
-        addSection("SYSTEM");
+        addSection("SYSTEM TOOLS");
 
-        addCard(
+        addModule(
                 "ACTIVITY LOGS",
-                "View application activity",
+                "Monitor application activities",
+                "04",
                 ActivityLogsActivity.class
         );
 
-        addCard(
+        addModule(
                 "SETTINGS",
-                "Application preferences",
+                "Application control center",
+                "05",
                 SettingsActivity.class
         );
 
         TextView footer = new TextView(this);
-        footer.setText("HARRYMASARAP • VERSION 1.0");
+        footer.setText("HARRYMASARAP • CYBER TOOLS");
         footer.setTextColor(Color.GRAY);
         footer.setTextSize(10);
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(0, 30, 0, 10);
+
         container.addView(footer);
 
         setContentView(scroll);
     }
 
-    private void addSection(String text) {
+    private void addHeader() {
+
+        TextView logo = new TextView(this);
+        logo.setText("HARRYMASARAP");
+        logo.setTextColor(CYAN);
+        logo.setTextSize(27);
+        logo.setTypeface(null, Typeface.BOLD);
+        logo.setGravity(Gravity.CENTER);
+
+        container.addView(logo);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("ADVANCED TOOLS DASHBOARD");
+        subtitle.setTextColor(Color.LTGRAY);
+        subtitle.setTextSize(11);
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.setPadding(0, 8, 0, 25);
+
+        container.addView(subtitle);
+    }
+
+    private void addSystemStatus() {
+
+        LinearLayout card = createCard();
+
+        TextView heading = new TextView(this);
+        heading.setText("● SYSTEM READY");
+        heading.setTextColor(CYAN);
+        heading.setTextSize(16);
+        heading.setTypeface(null, Typeface.BOLD);
+
+        TextView detail = new TextView(this);
+        detail.setText("HarryMasarap application is running");
+        detail.setTextColor(Color.LTGRAY);
+        detail.setTextSize(12);
+        detail.setPadding(0, 8, 0, 0);
+
+        card.addView(heading);
+        card.addView(detail);
+
+        addCard(card);
+    }
+
+    private void addStatistics() {
+
+        addSection("DASHBOARD OVERVIEW");
+
+        LinearLayout stats = new LinearLayout(this);
+        stats.setOrientation(LinearLayout.HORIZONTAL);
+
+        addStat(stats, "PROFILES", count("HarryMasarapProfiles", "profiles"));
+        addStat(stats, "GROUPS", count("HarryMasarapGroups", "groups"));
+        addStat(stats, "DRAFTS", count("HarryMasarapDrafts", "drafts"));
+
+        container.addView(stats);
+    }
+
+    private void addStat(
+            LinearLayout parent,
+            String label,
+            int number
+    ) {
+
+        LinearLayout card = createCard();
+
+        TextView count = new TextView(this);
+        count.setText(String.valueOf(number));
+        count.setTextColor(CYAN);
+        count.setTextSize(23);
+        count.setTypeface(null, Typeface.BOLD);
+        count.setGravity(Gravity.CENTER);
+
+        TextView title = new TextView(this);
+        title.setText(label);
+        title.setTextColor(Color.LTGRAY);
+        title.setTextSize(9);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(0, 5, 0, 0);
+
+        card.addView(count);
+        card.addView(title);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        0,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        1
+                );
+
+        params.setMargins(4, 4, 4, 4);
+
+        parent.addView(card, params);
+    }
+
+    private int count(String preference, String key) {
+
+        SharedPreferences prefs =
+                getSharedPreferences(preference, MODE_PRIVATE);
+
+        try {
+            JSONArray array = new JSONArray(
+                    prefs.getString(key, "[]")
+            );
+
+            return array.length();
+
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private void addSection(String title) {
 
         TextView section = new TextView(this);
-        section.setText(text);
+        section.setText(title);
         section.setTextColor(PURPLE);
         section.setTextSize(13);
         section.setTypeface(null, Typeface.BOLD);
-        section.setPadding(5, 15, 5, 12);
+        section.setPadding(5, 22, 5, 12);
 
         container.addView(section);
     }
 
-    private void addCard(
+    private void addModule(
             String title,
             String description,
+            String number,
             Class<?> activity
     ) {
 
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(20, 20, 20, 20);
-
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(CARD);
-        background.setCornerRadius(22);
-        background.setStroke(2, PURPLE);
-
-        card.setBackground(background);
-        card.setElevation(5);
+        LinearLayout card = createCard();
 
         TextView heading = new TextView(this);
         heading.setText("◆  " + title);
         heading.setTextColor(CYAN);
-        heading.setTextSize(17);
+        heading.setTextSize(16);
         heading.setTypeface(null, Typeface.BOLD);
 
         TextView detail = new TextView(this);
         detail.setText(description);
         detail.setTextColor(Color.LTGRAY);
         detail.setTextSize(12);
-        detail.setPadding(28, 8, 0, 0);
+        detail.setPadding(27, 8, 0, 0);
+
+        TextView moduleNumber = new TextView(this);
+        moduleNumber.setText("MODULE " + number);
+        moduleNumber.setTextColor(PURPLE);
+        moduleNumber.setTextSize(10);
+        moduleNumber.setPadding(27, 10, 0, 0);
 
         card.addView(heading);
         card.addView(detail);
-
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        params.setMargins(0, 8, 0, 12);
-
-        container.addView(card, params);
+        card.addView(moduleNumber);
 
         card.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, activity);
             startActivity(intent);
         });
+
+        addCard(card);
+    }
+
+    private LinearLayout createCard() {
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(17, 17, 17, 17);
+
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(CARD);
+        background.setCornerRadius(20);
+        background.setStroke(2, PURPLE);
+
+        card.setBackground(background);
+        card.setElevation(5);
+
+        return card;
+    }
+
+    private void addCard(LinearLayout card) {
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
+        params.setMargins(0, 7, 0, 12);
+
+        container.addView(card, params);
     }
 }
