@@ -83,10 +83,9 @@ public class AccountManagerActivity extends Activity {
         accountList.setOrientation(LinearLayout.VERTICAL);
 
         scroll.addView(accountList);
+
         root.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                0,
-                1
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1
         ));
 
         loadProfiles();
@@ -107,6 +106,9 @@ public class AccountManagerActivity extends Activity {
             accounts.add(name);
             saveProfiles();
             addProfileCard(name);
+
+            AppLogger.add(this, "Added profile: " + name);
+
             accountName.setText("");
 
             Toast.makeText(this, "Profile saved", Toast.LENGTH_SHORT).show();
@@ -189,6 +191,8 @@ public class AccountManagerActivity extends Activity {
             accounts.remove(name);
             saveProfiles();
             accountList.removeView(card);
+
+            AppLogger.add(this, "Removed profile: " + name);
 
             Toast.makeText(this, "Profile removed", Toast.LENGTH_SHORT).show();
         });
